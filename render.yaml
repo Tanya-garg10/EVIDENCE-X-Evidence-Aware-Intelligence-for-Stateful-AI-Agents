@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: evidencex-api
+    runtime: docker
+    rootDir: backend
+    plan: starter # persistent disks need a paid plan
+    healthCheckPath: /api/health
+    disk:
+      name: evidence-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: EVIDENCEX_DB
+        value: /data/evidencex.db
+      - key: EVIDENCEX_CORS
+        sync: false # set to the frontend URL, e.g. https://evidencex-web.onrender.com
+
+  - type: web
+    name: evidencex-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false # set to the API URL + /api, e.g. https://evidencex-api.onrender.com/api
