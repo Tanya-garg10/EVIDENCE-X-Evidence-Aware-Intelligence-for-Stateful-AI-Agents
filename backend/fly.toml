@@ -1,0 +1,32 @@
+app = "evidencex-api"
+primary_region = "bom"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  EVIDENCEX_DB = "/data/evidencex.db"
+  EVIDENCEX_CORS = "https://evidencex-web.fly.dev"
+  PORT = "8000"
+
+[mounts]
+  source = "evidence_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/api/health"
+    interval = "15s"
+    timeout = "3s"
+    grace_period = "10s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
